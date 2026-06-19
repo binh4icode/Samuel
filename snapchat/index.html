@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SnapClone</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="top-hud">
+            <div class="hud-icon" id="profile-btn"><i class="fas fa-user-circle"></i></div>
+            <div class="hud-icon" id="search-btn"><i class="fas fa-search"></i></div>
+            <div class="right-hud">
+                <div class="hud-icon" id="flip-btn"><i class="fas fa-sync-alt"></i></div>
+                <div class="hud-icon" id="flash-btn"><i class="fas fa-bolt"></i></div>
+            </div>
+        </div>
+
+        <div class="camera-container">
+            <video id="video-stream" autoplay playsinline muted></video>
+            <canvas id="capture-canvas" style="display: none;"></canvas>
+        </div>
+
+        <div class="bottom-hud">
+            <div class="hud-icon small-icon" id="bottom-chat-btn"><i class="fas fa-comment-alt"></i></div>
+            
+            <div class="capture-btn-container">
+                <button id="capture-btn"></button>
+            </div>
+            
+            <div class="hud-icon small-icon"><i class="fas fa-users"></i></div>
+        </div>
+
+        <div class="nav-bar">
+            <div class="nav-item"><i class="fas fa-map-marker-alt"></i><span>Map</span></div>
+            <div class="nav-item"><i class="fas fa-comment"></i><span>Chat</span></div>
+            <div class="nav-item active"><i class="fas fa-camera"></i><span>Camera</span></div>
+            <div class="nav-item"><i class="fas fa-user-friends"></i><span>Stories</span></div>
+            <div class="nav-item"><i class="fas fa-play"></i><span>Spotlight</span></div>
+        </div>
+
+        <div id="chat-view" class="hidden-view">
+            <div class="chat-header">
+                <h2>Chat</h2>
+                <i class="fas fa-user-plus"></i>
+            </div>
+            
+            <div id="chat-list-screen"></div>
+
+            <div id="dm-screen" class="hidden-view">
+                <div class="dm-header">
+                    <button id="back-to-list-btn"><i class="fas fa-chevron-left"></i></button>
+                    <span id="active-friend-name">Friend</span>
+                </div>
+                <div id="chat-messages-container"></div>
+                <div class="chat-input-bar">
+                    <input type="text" id="chat-text-input" placeholder="Send a chat...">
+                    <button id="send-chat-text-btn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="preview-modal" class="modal hidden">
+            <div class="preview-content">
+                <img id="photo-preview" class="hidden" alt="Preview">
+                <canvas id="drawing-canvas"></canvas>
+                
+                <video id="video-preview" class="hidden" autoplay loop controls></video>
+                
+                <div class="preview-tools">
+                    <div class="tool-icon"><i class="fas fa-text-height"></i></div>
+                    <div class="tool-icon" id="pencil-btn"><i class="fas fa-pen"></i></div>
+                    <div class="tool-icon"><i class="fas fa-sticky-note"></i></div>
+                    <div class="tool-icon"><i class="fas fa-scissors"></i></div>
+                </div>
+
+                <div class="preview-actions">
+                    <button id="discard-btn" class="action-btn discard"><i class="fas fa-times"></i> Discard</button>
+                    <button id="send-btn" class="action-btn send">Send To <i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="send-to-modal" class="modal hidden">
+            <div class="send-modal-content">
+                <div class="send-modal-header">
+                    <h3>Send To...</h3>
+                    <button id="close-send-modal-btn"><i class="fas fa-times"></i></button>
+                </div>
+                <div id="send-friends-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

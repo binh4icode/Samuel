@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker</title>
+</head>
+<body>
+    <p>Score: <span id = "score">0</span></p>
+    <img src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQy1eg7YVPB2Vg0qqYkhe0H6pxnqYH_aIX-pcIdJ-geoVHFvnGsKErg8mo&s=10" width = "300px" id = "cookieImg">
+
+    <script>
+        let score = document.getElementById("score")
+        let cookieImage = document.getElementById("cookieImg")
+        cookieImage.addEventListener("click",()=>{
+            score.innerText++
+        })
+    </script>
+</body>
+</html>

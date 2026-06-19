@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUCLEAR BRAINROT NITROTYPE: MAXIMUM OVERLOAD</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+background:linear-gradient(135deg,#ff00ff,#00ffff,#111827);
+background-size:400% 400%;
+animation:bg 2s infinite alternate;
+color:white;overflow:hidden;min-height:100vh;
+display:flex;justify-content:center;align-items:center;
+transition: filter 0.05s;
+}
+@keyframes bg{from{background-position:0% 50%}to{background-position:100% 50%}}
+
+.container{
+width:95%;
+max-width:1100px;
+z-index:10; /* Keeps game interactive above background chaos */
+position: relative;
+transition: transform 0.03s;
+}
+
+h1{text-align:center;font-size:3.5rem;text-shadow:0 0 20px #00ff00, 0 0 40px #ff00ff;margin-bottom:10px;animation: pulse 0.3s infinite alternate;}
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+.track{background:rgba(0,0,0,.75);padding:12px;border-radius:12px;border: 4px solid #ff00ff;}
+.lane{position:relative;height:60px;background:#111;margin:10px 0;border-radius:10px;overflow:hidden;border-bottom: 1px dashed #333;}
+.finish{position:absolute;right:0;top:0;width:12px;height:100%;background:repeating-linear-gradient(45deg, #000, #000 5px, #fff 5px, #fff 10px);}
+.car{position:absolute;left:0;top:5px;font-size:40px;transition: left 0.1s linear;}
+.text-box{background:#000f;padding:25px;border-radius:10px;font-size:30px;line-height:1.8;margin-top:15px;border: 3px solid #00ffff;}
+.correct{color:#00ff66;text-shadow: 0 0 15px #00ff66;}
+.incorrect{color:#ff4444;background: #550000;text-shadow: 0 0 15px #ff4444;}
+.current{background:yellow;color:black;animation: blink 0.1s infinite;}
+@keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.2; } }
+
+input{width:100%;padding:15px;font-size:26px;border:4px solid #ff00ff;border-radius:10px;margin-top:12px;background: #000;color: #00ff00;text-shadow: 0 0 5px #00ff00;}
+input:focus{outline: none; border-color: #00ffff;}
+.stats{display:flex;justify-content:space-between;margin-top:10px;font-size:26px;color: #ffff00;text-shadow: 0 0 5px black;}
+button{padding:12px 20px;font-size:22px;margin-top:10px;border:none;border-radius:10px;cursor:pointer;background: #00ff00;color: black;font-weight: bold;box-shadow: 0 0 20px #00ff00;}
+#result{text-align:center;font-size:40px;margin-top:10px;font-weight:bold;text-shadow: 0 0 25px red;}
+
+/* Visual Clutter Styling */
+.floating {
+position:fixed;
+font-weight: bold;
+pointer-events:none;
+opacity:.65;
+z-index: 1;
+animation:rise 4s linear forwards;
+}
+@keyframes rise{
+from{transform:translateY(100vh) rotate(0deg) scale(0.6);}
+to{transform:translateY(-120vh) rotate(1440deg) scale(2.5);}
+}
+
+/* Flying Foreground Obstructions */
+.flying-image {
+position: fixed;
+pointer-events: none;
+z-index: 15; /* Floats directly on top of the text box to block vision */
+font-size: 90px; /* Big chunky emojis acting as flying graphics */
+filter: drop-shadow(0px 0px 20px rgba(255,0,255,0.8));
+animation: flyAcross 5s linear forwards;
+}
+@keyframes flyAcross {
+0% { left: -15vw; top: var(--startY); transform: rotate(0deg) scale(0.5); }
+50% { top: var(--midY); transform: rotate(360deg) scale(2); }
+100% { left: 115vw; top: var(--endY); transform: rotate(720deg) scale(0.5); }
+}
+
+.winflash{animation:flash .05s infinite}
+@keyframes flash{
+0%{filter:hue-rotate(0deg) invert(0) saturate(5);}
+50%{filter:hue-rotate(180deg) invert(0.5) saturate(10);}
+100%{filter:hue-rotate(360deg) invert(0) saturate(5);}
+}
+</style>
+</head>
+<body>
+<div class="container" id="container">
+<h1>🧠 NUCLEAR BRAINROT NITROTYPE 🧠</h1>
+
+<div class="track">
+<div class="lane"><div class="car" id="player">🤌</div><div class="finish"></div></div>
+<div class="lane"><div class="car" id="ai1">🍝</div><div class="finish"></div></div>
+<div class="lane"><div class="car" id="ai2">🚽</div><div class="finish"></div></div>
+<div class="lane"><div class="car" id="ai3">🥁</div><div class="finish"></div></div>
+</div>
+
+<div class="text-box" id="paragraph"></div>
+
+<input id="input" placeholder="TYPE UNDER ABSOLUTE CHAOS...">
+
+<div class="stats">
+<div>Sigma Level: <span id="wpm">0</span></div>
+<div>Brainrot: <span id="progress">0%</span></div>
+</div>
+
+<button onclick="startRace()">NEW BRAINROT</button>
+<div id="result"></div>
+</div>
+
+<script>
+const paragraphs=[
+"tung tung tung sahur tralalero tralala bombardino crocodilo cappuccino assassino skibidi emperor six seven quantum ravioli goblin hyperlaser banana wizard deluxe tornado mammoth",
+"skibidi toilet supreme sahur blaster sigma mozzarella overclocked gremlin pineapple dimension traveler six seven vaporwave lasagna moonbeam refrigerator gladiator",
+"tralalero cappuccino bombardino skibidi sahur rizzler turbo ravioli algorithm destroyer cosmic spaghetti dragonfruit overpowered toaster emperor",
+"six seven sahur sahur skibidi vortex mozzarella tornado quantum lasagna hyperactive goblin moonwalker tralalero bombardino cappuccino"
+];
+
+let text="",start=null,finished=false;
+let ai=[0,0,0];
+let speeds=[];
+let currentProgress = 0;
+
+const para=document.getElementById("paragraph");
+const input=document.getElementById("input");
+const wpm=document.getElementById("wpm");
+const prog=document.getElementById("progress");
+const result=document.getElementById("result");
+const container=document.getElementById("container");
+
+const player=document.getElementById("player");
+const aiCars=[document.getElementById("ai1"),document.getElementById("ai2"),document.getElementById("ai3")];
+
+function render(){
+para.innerHTML=text.split("").map(c=>`<span>${c}</span>`).join("");
+}
+
+function move(car,p){car.style.left=`${p}%`;}
+
+function startRace(){
+text=paragraphs[Math.floor(Math.random()*paragraphs.length)];
+render();
+input.value="";
+input.disabled=false;
+input.focus();
+finished=false;
+start=null;
+currentProgress = 0;
+result.textContent="";
+document.body.classList.remove("winflash");
+ai=[0,0,0];
+speeds=[0.14+Math.random()*0.1,0.15+Math.random()*0.1,0.13+Math.random()*0.1];
+move(player,0);
+aiCars.forEach(c=>move(c,0));
+}
+
+function finish(w){
+if(finished)return;
+finished=true;
+input.disabled=true;
+container.style.transform = "none";
+if(w==="player"){
+result.textContent="🗿 SIGMA GOD VICTORY — TUNG TUNG TUNG SAHUR";
+document.body.classList.add("winflash");
+}else{
+result.textContent="🚽 "+w+" STOLE YOUR RIZZ";
+}
+}
+
+// Constant ambient screen shaking loop that scales with text progress
+setInterval(() => {
+if (finished || !start) return;
+
+const intensity = 4 + (currentProgress * 0.35); // Base shake + speed modifier
+const x = (Math.random() - 0.5) * intensity;
+const y = (Math.random() - 0.5) * intensity;
+const r = (Math.random() - 0.5) * (intensity * 0.3);
+container.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+
+// Rapid light deep-frying flicker effect
+if (Math.random() < 0.4) {
+document.body.style.filter = `hue-rotate(${Math.random() * 360}deg) saturate(${150 + Math.random() * 300}%)`;
+} else {
+document.body.style.filter = "none";
+}
+}, 30);
+
+// Function to generate flying foreground graphics that block text visibility
+function spawnFlyingImage() {
+if (finished || !start) return;
+const img = document.createElement("div");
+img.className = "flying-image";
+
+const graphics = ["🚽", "🗿", "🍕", "🔥", "👽", "💥", "👑", "🦍", "🥑", "🍌"];
+img.textContent = graphics[Math.floor(Math.random() * graphics.length)];
+
+// Set random flying trajectories across the screen space
+img.style.setProperty('--startY', Math.random() * 80 + 10 + "vh");
+img.style.setProperty('--midY', Math.random() * 60 + 20 + "vh");
+img.style.setProperty('--endY', Math.random() * 80 + 10 + "vh");
+
+document.body.appendChild(img);
+setTimeout(() => img.remove(), 5000);
+}
+
+input.addEventListener("input",()=>{
+if(finished)return;
+if(!start)start=Date.now();
+
+const typed=input.value;
+const spans=para.querySelectorAll("span");
+let correct=0;
+
+spans.forEach((s,i)=>{
+s.className="";
+const ch=typed[i];
+if(ch==null){
+if(i===typed.length)s.classList.add("current");
+}else if(ch===text[i]){
+s.classList.add("correct");
+correct++;
+}else s.classList.add("incorrect");
+});
+
+currentProgress=(correct/text.length)*100;
+prog.textContent=Math.floor(currentProgress)+"%";
+move(player,currentProgress);
+
+const mins=(Date.now()-start)/60000;
+wpm.textContent=Math.round((correct/5)/mins)||0;
+
+if(correct===text.length)finish("player");
+});
+
+// AI Update Loop
+setInterval(()=>{
+if(finished||!start)return;
+ai=ai.map((p,i)=>{
+let n=p+speeds[i];
+if(n>=100){n=100;finish("AI "+(i+1));}
+move(aiCars[i],n);
+return n;
+});
+},100);
+
+// Rapid Floating Text Loop
+const words=["SKIBIDI","SAHUR","OHIO","GYATT","RIZZ","SIGMA","MEWING","GRIMACE","FANUM","ALPHA","MAMMOTH","GOBLIN"];
+setInterval(()=>{
+const d=document.createElement("div");
+d.className="floating";
+d.textContent=words[Math.floor(Math.random()*words.length)];
+d.style.left=Math.random()*90+"vw";
+d.style.color=`hsl(${Math.random()*360}, 100%, 60%)`;
+d.style.fontSize = Math.floor(Math.random() * 70) + 45 + "px";
+d.style.top="100vh";
+document.body.appendChild(d);
+setTimeout(()=>d.remove(),4000);
+}, 200); // Super fast text background spawn
+
+// Flying foreground graphics loop
+setInterval(() => {
+spawnFlyingImage();
+}, 900); // Spawns a massive blocker graphic roughly every second
+
+startRace();
+</script>
+</body>
+</html>
